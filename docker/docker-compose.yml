@@ -1,0 +1,43 @@
+# compose ファイルの置き場所に依存せずプロジェクト名（＝ボリューム接頭辞）を固定。
+# これがないと docker/ がプロジェクト名になり go-cache などが別名で作り直される。
+name: ubuntu-container
+
+services:
+  dev:
+    build:
+      # compose ファイルを docker/ に置いたので、ビルドコンテキストは一つ上（リポジトリ直下）
+      context: ..
+      dockerfile: docker/Dockerfile
+      # バージョンを上書きしたい場合はここを書き換える（Dockerfile の ARG 既定値を使うなら省略可）
+      args:
+        PYTHON_VERSION: "3.12.11"
+        GO_VERSION: "1.26.4"
+        NODE_MAJOR: "24"
+        NPM_VERSION: "11.17.0"
+    image: dev-sandbox:latest
+    # コンテナ名は固定せず compose 管理に任せる（複数同時起動も可能）
+    init: true                 # PID 1 をtiniにし、ゾンビプロセス回収・シグナル伝播を正しく
+    stdin_open: true           # docker run の -i 相当（対話入力）
+    tty: true                  # docker run の -t 相当（端末割り当て）
+    working_dir: /workspace
+    volumes:
+      # リポジトリ直下（compose ファイルから見て一つ上）を作業領域にマウント
+      - ../:/workspace
+      # ホストの ~/.bashrc を読み取り専用で持ち込む（プロンプト設定など）。
+      # ファイルが無い環境では空ディレクトリを作らず起動時にエラーで知らせる。
+      - type: bind
+        source: ${HOME}/.bashrc
+        target: /home/dev/.bashrc
+        read_only: true
+        bind:
+          create_host_path: false
+      # 言語別キャッシュを名前付きボリュームで永続化（再ビルド・再起動をまたいで保持）
+      - go-cache:/home/dev/go
+      - npm-cache:/home/dev/.npm
+      - pip-cache:/home/dev/.cache/pip
+    # 抜けても消えないように restart は付けない（使い捨てなら docker compose run --rm dev）
+
+volumes:
+  go-cache:
+  npm-cache:
+  pip-cache:

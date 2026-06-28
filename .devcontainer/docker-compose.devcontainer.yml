@@ -1,0 +1,6 @@
+# devcontainer 専用の上書き。
+# Dev Containers は service を起動したまま VS Code を接続するため、
+# 即終了しないよう常駐コマンドに差し替える（通常の docker compose run には影響しない）。
+services:
+  dev:
+    command: sleep infinity

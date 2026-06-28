@@ -1,0 +1,38 @@
+{
+  "name": "dev-sandbox",
+
+  // 既存の docker-compose.yml を再利用し、devcontainer 用の上書きを重ねる
+  "dockerComposeFile": [
+    "../docker/docker-compose.yml",
+    "docker-compose.devcontainer.yml"
+  ],
+  "service": "dev",
+
+  // コンテナ内のマウント先（docker-compose.yml の ./:/workspace に対応）
+  "workspaceFolder": "/workspace",
+
+  // Dockerfile で作成した非 root ユーザ
+  "remoteUser": "dev",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "golang.go",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-vscode.vscode-typescript-next",
+        "ms-toolsai.jupyter"
+      ],
+      "settings": {
+        "go.gopath": "/home/dev/go",
+        "go.useLanguageServer": true,
+        "go.toolsManagement.autoUpdate": false,
+        "python.defaultInterpreterPath": "/usr/local/bin/python3"
+      }
+    }
+  },
+
+  // 作成後にツールチェーンが揃っているか確認（remoteUser で実行される）
+  "postCreateCommand": "python --version && go version && node --version && npm --version"
+}

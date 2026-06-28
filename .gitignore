@@ -1,0 +1,21 @@
+# 動かしたいスクリプト・プロジェクトの置き場（リポジトリには含めない）
+src/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+
+# 言語別の生成物・依存
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.log
+
+# 秘密情報
+.env
+.env.*
